@@ -63,7 +63,9 @@ systemctl --user restart syncthing.service
 if ! wait_for "\$1"; then
     echo "✗ the new version did not start on \$(hostname)" >&2
     if [ -f syncthing.previous ]; then
-        cp -p syncthing.previous syncthing && systemctl --user restart syncthing.service
+        # Linux refuses a write into a running program, so replace the file instead.
+        cp -p syncthing.previous syncthing.new && mv syncthing.new syncthing
+        systemctl --user restart syncthing.service
         echo "  put the previous version back" >&2
     fi
     exit 1
