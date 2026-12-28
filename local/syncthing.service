@@ -1,0 +1,32 @@
+# systemd user unit for the Linux server. Copy to ~/.config/systemd/user/.
+# It yields to everything else on the machine and cannot use more than 1 GB of memory.
+[Unit]
+Description=Syncthing (personal fork)
+StartLimitIntervalSec=60
+StartLimitBurst=4
+
+[Service]
+Environment="STLOGFORMATTIMESTAMP="
+Environment="STLOGFORMATLEVELSTRING=false"
+Environment="STLOGFORMATLEVELSYSLOG=true"
+Environment="STNOUPGRADE=true"
+Environment="GOMAXPROCS=2"
+Environment="GOMEMLIMIT=384MiB"
+ExecStart=%h/.local/lib/syncthing/syncthing serve --no-browser --no-restart
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=3 4
+RestartForceExitStatus=3 4
+Nice=10
+CPUWeight=20
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryHigh=768M
+MemoryMax=1G
+OOMScoreAdjust=500
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
